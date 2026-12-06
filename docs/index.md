@@ -6,6 +6,8 @@ This site documents the Helm charts published from this repository.
 
 - [aws-alb-gateway](../charts/aws-alb-gateway)
   - Manage Kubernetes Gateway API resources and AWS Load Balancer Controller Gateway resources on EKS.
+- [accugate](../charts/accugate)
+  - Deploy [AccuGate](https://github.com/ducthangqd1998/AccuGate), an in-memory Prometheus metrics gateway that aggregates pushes from short-lived jobs.
 - [metrics-accumulator](../charts/metrics-accumulator)
   - Deploy [metrics-accumulator](https://github.com/bpoole6/metrics-accumulator) for collecting metrics from ephemeral workloads.
 - [crw](../charts/crw)

@@ -1,0 +1,19 @@
+# Lightweight local development (kind, minikube, k3s).
+# Create the token Secret first:
+#   kubectl create secret generic accugate-tokens \
+#     --from-literal=BATCH_TOKEN="$(openssl rand -hex 32)" \
+#     --from-literal=SCRAPE_TOKEN="$(openssl rand -hex 32)"
+existingSecret: accugate-tokens
+
+# Empty groups: the chart creates "batch-jobs" (BATCH_TOKEN, counter_mode: delta).
+config:
+  server:
+    access_log: true
+  groups: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

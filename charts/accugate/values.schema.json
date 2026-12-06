@@ -1,0 +1,803 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image",
+    "existingSecret",
+    "reloadInterval",
+    "config",
+    "resources",
+    "tls",
+    "service",
+    "serviceAccount",
+    "serviceMonitor",
+    "networkPolicy",
+    "memoryLimitRatio",
+    "ingress",
+    "httpRoute"
+  ],
+  "definitions": {
+    "positiveInteger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "environmentVariable": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "gaugeMode": {
+      "enum": [
+        "latest",
+        "sum",
+        "min",
+        "max"
+      ]
+    },
+    "duration": {
+      "type": "string",
+      "pattern": "^(0|([0-9]+(\\.[0-9]+)?(ns|us|\u00b5s|ms|s|m|h))+)$"
+    },
+    "dropLabels": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "metricPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "counter_mode": {
+          "$ref": "#/definitions/accumulatingMode"
+        },
+        "histogram_mode": {
+          "$ref": "#/definitions/accumulatingMode"
+        },
+        "gauge_mode": {
+          "$ref": "#/definitions/gaugeMode"
+        },
+        "summary_mode": {
+          "$ref": "#/definitions/summaryMode"
+        },
+        "untyped_mode": {
+          "$ref": "#/definitions/untypedMode"
+        },
+        "ttl": {
+          "$ref": "#/definitions/duration"
+        },
+        "drop_labels": {
+          "$ref": "#/definitions/dropLabels"
+        },
+        "max_series": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "accumulatingMode": {
+      "enum": [
+        "reject",
+        "delta",
+        "latest",
+        "cumulative"
+      ]
+    },
+    "summaryMode": {
+      "enum": [
+        "reject",
+        "latest"
+      ]
+    },
+    "untypedMode": {
+      "enum": [
+        "reject",
+        "latest",
+        "sum",
+        "min",
+        "max"
+      ]
+    },
+    "filePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "properties": {
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "tag",
+        "pullPolicy"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tag": {
+          "type": "string",
+          "description": "Image tag. Empty uses \"v\" + the chart appVersion."
+        },
+        "pullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        }
+      }
+    },
+    "imagePullSecrets": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "nameOverride": {
+      "type": "string"
+    },
+    "fullnameOverride": {
+      "type": "string"
+    },
+    "commonLabels": {
+      "$ref": "#/definitions/stringMap"
+    },
+    "existingSecret": {
+      "type": "string",
+      "minLength": 1
+    },
+    "existingSecretMountPath": {
+      "type": "string",
+      "pattern": "^(/[^/].*)?$",
+      "not": {
+        "pattern": "^/etc/accugate/(config|tls)/?$"
+      }
+    },
+    "reloadInterval": {
+      "$ref": "#/definitions/duration"
+    },
+    "memoryLimitRatio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server",
+        "groups"
+      ],
+      "properties": {
+        "server": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scrape_token_env": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/environmentVariable"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "scrape_token_file": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/filePath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "admin_token_env": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/environmentVariable"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "admin_token_file": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/filePath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "discovery_address": {
+              "type": "string",
+              "minLength": 1
+            },
+            "idempotency_ttl": {
+              "$ref": "#/definitions/duration"
+            },
+            "max_idempotency_keys": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_request_bytes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_samples_per_push": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_inflight_pushes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_concurrent_pushes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_concurrent_scrapes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "request_timeout": {
+              "$ref": "#/definitions/duration"
+            },
+            "access_log": {
+              "type": "boolean"
+            }
+          },
+          "description": "Set at most one of scrape_token_env and scrape_token_file (default scrape_token_env: SCRAPE_TOKEN), and at most one of admin_token_env and admin_token_file.",
+          "allOf": [
+            {
+              "not": {
+                "allOf": [
+                  {
+                    "properties": {
+                      "scrape_token_env": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "scrape_token_env"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "scrape_token_file": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "scrape_token_file"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "allOf": [
+                  {
+                    "properties": {
+                      "admin_token_env": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "admin_token_env"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "admin_token_file": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "admin_token_file"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_series": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_state_bytes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_groups": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_labels_per_series": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_label_value_bytes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_name_bytes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_help_bytes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_histogram_buckets": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "name_validation": {
+              "enum": [
+                "legacy",
+                "utf8"
+              ]
+            }
+          }
+        },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_series": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_state_bytes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "max_inflight_pushes": {
+              "$ref": "#/definitions/positiveInteger"
+            },
+            "counter_mode": {
+              "$ref": "#/definitions/accumulatingMode"
+            },
+            "histogram_mode": {
+              "$ref": "#/definitions/accumulatingMode"
+            },
+            "gauge_mode": {
+              "$ref": "#/definitions/gaugeMode"
+            },
+            "summary_mode": {
+              "$ref": "#/definitions/summaryMode"
+            },
+            "untyped_mode": {
+              "$ref": "#/definitions/untypedMode"
+            },
+            "ttl": {
+              "$ref": "#/definitions/duration"
+            },
+            "drop_labels": {
+              "$ref": "#/definitions/dropLabels"
+            }
+          }
+        },
+        "groups": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "token_env": {
+                "$ref": "#/definitions/environmentVariable"
+              },
+              "token_file": {
+                "$ref": "#/definitions/filePath"
+              },
+              "scrape_token_env": {
+                "$ref": "#/definitions/environmentVariable"
+              },
+              "scrape_token_file": {
+                "$ref": "#/definitions/filePath"
+              },
+              "max_series": {
+                "$ref": "#/definitions/positiveInteger"
+              },
+              "max_state_bytes": {
+                "$ref": "#/definitions/positiveInteger"
+              },
+              "max_inflight_pushes": {
+                "$ref": "#/definitions/positiveInteger"
+              },
+              "counter_mode": {
+                "$ref": "#/definitions/accumulatingMode"
+              },
+              "histogram_mode": {
+                "$ref": "#/definitions/accumulatingMode"
+              },
+              "gauge_mode": {
+                "$ref": "#/definitions/gaugeMode"
+              },
+              "summary_mode": {
+                "$ref": "#/definitions/summaryMode"
+              },
+              "untyped_mode": {
+                "$ref": "#/definitions/untypedMode"
+              },
+              "ttl": {
+                "$ref": "#/definitions/duration"
+              },
+              "drop_labels": {
+                "$ref": "#/definitions/dropLabels"
+              },
+              "rules": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-zA-Z_:][a-zA-Z0-9_:]*$"
+                },
+                "additionalProperties": {
+                  "$ref": "#/definitions/metricPolicy"
+                }
+              },
+              "rate_limit": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requests_per_second",
+                  "burst"
+                ],
+                "properties": {
+                  "requests_per_second": {
+                    "$ref": "#/definitions/positiveInteger"
+                  },
+                  "burst": {
+                    "$ref": "#/definitions/positiveInteger"
+                  }
+                }
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "token_env"
+                ],
+                "not": {
+                  "required": [
+                    "token_file"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "token_file"
+                ],
+                "not": {
+                  "required": [
+                    "token_env"
+                  ]
+                }
+              }
+            ],
+            "not": {
+              "required": [
+                "scrape_token_env",
+                "scrape_token_file"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "tls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "secretName",
+        "clientAuth"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "secretName": {
+          "type": "string"
+        },
+        "clientAuth": {
+          "enum": [
+            "none",
+            "verify_if_given",
+            "require"
+          ]
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "port"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "ClusterIP",
+            "NodePort",
+            "LoadBalancer"
+          ]
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "className": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "host",
+              "paths"
+            ],
+            "properties": {
+              "host": {
+                "type": "string"
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "pathType": {
+                      "enum": [
+                        "Prefix",
+                        "Exact",
+                        "ImplementationSpecific"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "secretName": {
+                "type": "string"
+              },
+              "hosts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "httpRoute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "labels": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "parentRefs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "hostnames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "create"
+      ],
+      "properties": {
+        "create": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "annotations": {
+          "$ref": "#/definitions/stringMap"
+        }
+      }
+    },
+    "podAnnotations": {
+      "$ref": "#/definitions/stringMap"
+    },
+    "podLabels": {
+      "$ref": "#/definitions/stringMap"
+    },
+    "priorityClassName": {
+      "type": "string"
+    },
+    "nodeSelector": {
+      "$ref": "#/definitions/stringMap"
+    },
+    "tolerations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "affinity": {
+      "type": "object"
+    },
+    "topologySpreadConstraints": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "podSecurityContext": {
+      "type": "object"
+    },
+    "securityContext": {
+      "type": "object"
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "requests",
+        "limits"
+      ],
+      "properties": {
+        "requests": {
+          "type": "object",
+          "required": [
+            "cpu",
+            "memory"
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "required": [
+            "memory"
+          ]
+        }
+      }
+    },
+    "extraEnv": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "extraVolumes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "extraVolumeMounts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "serviceMonitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "labels": {
+          "$ref": "#/definitions/stringMap"
+        },
+        "interval": {
+          "$ref": "#/definitions/duration"
+        },
+        "scrapeTimeout": {
+          "$ref": "#/definitions/duration"
+        },
+        "scrapeTokenKey": {
+          "type": "string"
+        },
+        "honorLabels": {
+          "type": "boolean"
+        },
+        "tlsConfig": {
+          "type": "object"
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "egress": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Egress rules. Empty denies all egress."
+        }
+      }
+    }
+  }
+}

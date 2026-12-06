@@ -1,0 +1,81 @@
+# Production values: groups per team, token files rotated in place, external
+# pushes through an Ingress with TLS, ServiceMonitor and NetworkPolicy.
+#
+# The Secret is managed outside Git (External Secrets Operator, SOPS, Sealed
+# Secrets) and holds BATCH_TOKEN, BATCH_SCRAPE_TOKEN, LAMBDA_TOKEN, SCRAPE_TOKEN
+# and ADMIN_TOKEN.
+existingSecret: accugate-tokens
+# Mounted as files so token rotation needs no restart.
+existingSecretMountPath: /etc/accugate/secrets
+
+config:
+  server:
+    scrape_token_file: /etc/accugate/secrets/SCRAPE_TOKEN
+    admin_token_file: /etc/accugate/secrets/ADMIN_TOKEN
+    idempotency_ttl: 10m
+    access_log: true
+  limits:
+    max_series: 100000
+  defaults:
+    counter_mode: delta
+    histogram_mode: delta
+    gauge_mode: latest
+    ttl: 24h
+  groups:
+    batch-jobs:
+      token_file: /etc/accugate/secrets/BATCH_TOKEN
+      scrape_token_file: /etc/accugate/secrets/BATCH_SCRAPE_TOKEN
+      rate_limit:
+        requests_per_second: 50
+        burst: 100
+    lambda:
+      token_file: /etc/accugate/secrets/LAMBDA_TOKEN
+      # Sum concurrent Lambda invocations into one series per function.
+      drop_labels:
+        - instance
+      max_series: 20000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: 256k
+  hosts:
+    - host: accugate.example.com
+      paths:
+        - path: /api/v1/groups
+          pathType: Prefix
+        - path: /pushgateway
+          pathType: Prefix
+  tls:
+    - secretName: accugate-tls
+      hosts:
+        - accugate.example.com
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
+
+serviceMonitor:
+  enabled: true
+  labels:
+    release: kube-prometheus-stack
+  scrapeTokenKey: SCRAPE_TOKEN
+
+networkPolicy:
+  enabled: true
+  from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: monitoring
+    - namespaceSelector:
+        matchLabels:
+          accugate.io/producer: "true"
+
