@@ -2,7 +2,7 @@ apiVersion: v2
 name: crw
 description: High-performance, lightweight web scraping, crawling, and AI search API written in Rust (self-hosted Tavily and Firecrawl alternative)
 type: application
-version: 0.1.2
+version: 0.2.0
 appVersion: "0.42.1"
 kubeVersion: ">=1.27.0-0"
 icon: https://helm.sh/img/helm.svg
@@ -38,7 +38,11 @@ annotations:
     - name: Upstream Project
       url: https://github.com/fastcrw/crw
   artifacthub.io/changes: |
-    - kind: added
-      description: Add default startupProbe, helm test hook, kubeVersion constraint, and Artifact Hub metadata
+    - kind: security
+      description: Default NetworkPolicy scraping egress blocks private, link-local (IMDS), and CGNAT ranges via `networkPolicy.egressExceptCIDRs` (SSRF hardening)
     - kind: changed
-      description: Document Pod Security Standards differences between crw and bundled searxng subchart
+      description: NetworkPolicy egress to bundled SearXNG is scoped to the subchart Pods
+    - kind: changed
+      description: Skip minAvailable PodDisruptionBudget on a single replica to avoid blocking node drains
+    - kind: added
+      description: NOTES security warnings for the root-running bundled SearXNG subchart and disabled NetworkPolicy

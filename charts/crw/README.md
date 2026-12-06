@@ -152,8 +152,9 @@ Values under the `searxng:` key are passed directly to the upstream SearXNG subc
 | `httpRoute.enabled` | Enable Gateway API `HTTPRoute` | `false` |
 | `httpRoute.parentRefs` | Parent Gateway references | `[]` |
 | `httpRoute.rules` | Custom routing, matches, filters, and timeouts | `[]` |
-| `podDisruptionBudget.enabled` | Enable PDB (`minAvailable` / `maxUnavailable` mutually exclusive) | `false` |
+| `podDisruptionBudget.enabled` | Enable PDB (`minAvailable` / `maxUnavailable` mutually exclusive). Skipped on a single replica unless `maxUnavailable` is set | `false` |
 | `networkPolicy.enabled` | Enable NetworkPolicy (renders sensible defaults when `ingress`/`egress` are empty) | `false` |
+| `networkPolicy.egressExceptCIDRs` | CIDRs blocked from default HTTP/HTTPS scraping egress (private ranges + `169.254.0.0/16` IMDS, SSRF hardening); `[]` allows all | RFC1918, `169.254.0.0/16`, `100.64.0.0/10` |
 
 ## Example Configurations
 

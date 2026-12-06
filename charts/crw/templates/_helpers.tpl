@@ -95,3 +95,48 @@ Return the SearXNG search backend URL when search is enabled.
 {{- end -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Effective minimum replica count (HPA minReplicas when autoscaling is enabled).
+*/}}
+{{- define "crw.minReplicas" -}}
+{{- $autoscaling := .Values.autoscaling | default dict -}}
+{{- if $autoscaling.enabled -}}
+{{- int ($autoscaling.minReplicas | default 2) -}}
+{{- else -}}
+{{- int (.Values.replicaCount | default 1) -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when podDisruptionBudget.maxUnavailable is set to a non-empty value.
+*/}}
+{{- define "crw.pdbHasMaxUnavailable" -}}
+{{- $pdb := .Values.podDisruptionBudget | default dict -}}
+{{- if and (hasKey $pdb "maxUnavailable") (not (kindIs "invalid" $pdb.maxUnavailable)) (ne (toString $pdb.maxUnavailable) "") -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when the PodDisruptionBudget should be rendered.
+A minAvailable-based PDB on a single replica would block every voluntary
+eviction (node drain, cluster upgrade), so it is skipped in that case.
+*/}}
+{{- define "crw.pdbEnabled" -}}
+{{- if .Values.podDisruptionBudget.enabled -}}
+{{- if or (include "crw.pdbHasMaxUnavailable" .) (gt (int (include "crw.minReplicas" .)) 1) -}}
+true
+{{- end -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when crw talks to the bundled SearXNG subchart (no external backendUrl).
+*/}}
+{{- define "crw.usesBundledSearxng" -}}
+{{- $searxng := index .Values "searxng" | default dict -}}
+{{- if and .Values.search.enabled (not .Values.search.backendUrl) $searxng.enabled -}}
+true
+{{- end -}}
+{{- end }}

@@ -1,5 +1,5 @@
 # Production values for crw
-# High availability, bundled SearXNG subchart, Ingress with TLS, and PDB.
+# High availability, bundled SearXNG subchart, Ingress with TLS, PDB, and NetworkPolicy.
 
 replicaCount: 2
 
@@ -43,6 +43,11 @@ ingress:
     - secretName: crw-tls
       hosts:
         - crw.example.com
+
+# NetworkPolicy: crw fetches user-supplied URLs, so block egress to private,
+# in-cluster, and cloud metadata ranges (default egressExceptCIDRs) to prevent SSRF.
+networkPolicy:
+  enabled: true
 
 # SearXNG Subchart Dependency configuration
 searxng:

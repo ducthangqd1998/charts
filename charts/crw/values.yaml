@@ -161,7 +161,8 @@ httpRoute:
   hostnames: []
   rules: []
 
-# PodDisruptionBudget for high availability
+# PodDisruptionBudget for high availability. A minAvailable-based PDB is skipped
+# when the effective replica count is 1 (it would block node drains).
 podDisruptionBudget:
   enabled: false
   minAvailable: 1
@@ -170,7 +171,8 @@ podDisruptionBudget:
 # NetworkPolicy configuration
 # When enabled with empty ingress/egress lists, sensible defaults are rendered:
 # - Ingress allowed on container port (service.targetPort)
-# - Egress allowed for DNS (UDP/TCP 53), HTTP/HTTPS scraping (80/443), and SearXNG (8080)
+# - Egress allowed for DNS (UDP/TCP 53), HTTP/HTTPS scraping (80/443) to public
+#   IPv4 addresses (egressExceptCIDRs excluded), and the bundled SearXNG Pods (8080)
 networkPolicy:
   enabled: false
   policyTypes:
@@ -178,3 +180,13 @@ networkPolicy:
     - Egress
   ingress: []
   egress: []
+  # CIDRs blocked from the default HTTP/HTTPS scraping egress rule. Blocks cloud
+  # metadata (IMDS) and private/in-cluster addresses so user-supplied URLs cannot
+  # be used for SSRF. Set to [] to allow scraping every destination, or provide a
+  # full custom `egress` list.
+  egressExceptCIDRs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - 100.64.0.0/10
