@@ -41,8 +41,14 @@ spec:
           port: 443
         - protocol: TCP
           port: 80
-      {{- with .Values.networkPolicy.egressTo }}
+      {{- if .Values.networkPolicy.egressTo }}
       to:
-        {{- toYaml . | nindent 8 }}
+        {{- toYaml .Values.networkPolicy.egressTo | nindent 8 }}
+      {{- else if .Values.networkPolicy.egressExceptCIDRs }}
+      to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml .Values.networkPolicy.egressExceptCIDRs | nindent 14 }}
       {{- end }}
 {{- end }}

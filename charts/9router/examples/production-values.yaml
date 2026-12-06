@@ -1,7 +1,13 @@
-# Example production HA values for 9router (Ingress + HPA + PDB + NetworkPolicy)
-# Note: Horizontal autoscaling is intended for stateless or ReadWriteMany setups.
-# For single-node ReadWriteOnce persistence, see examples/gateway-api-values.yaml.
-replicaCount: 2
+# Example production values for 9router (Ingress + persistence + NetworkPolicy).
+# 9Router stores providers, API keys, and settings in a local SQLite database
+# under DATA_DIR, so it runs as a single replica backed by a PersistentVolumeClaim.
+# Horizontal scaling is not supported: each replica would hold its own state.
+replicaCount: 1
+
+# ReadWriteOnce PVC: the chart automatically uses the Recreate update strategy.
+persistence:
+  enabled: true
+  size: 10Gi
 
 ingress:
   enabled: true
@@ -26,15 +32,11 @@ resources:
     memory: 1Gi
 
 autoscaling:
-  enabled: true
-  minReplicas: 2
-  maxReplicas: 6
-  targetCPUUtilizationPercentage: 70
-  targetMemoryUtilizationPercentage: 80
+  enabled: false
 
+# A minAvailable PDB on a single replica would block node drains.
 podDisruptionBudget:
-  enabled: true
-  minAvailable: 1
+  enabled: false
 
 networkPolicy:
   enabled: true
@@ -42,15 +44,12 @@ networkPolicy:
   prometheusNamespaceSelector:
     matchLabels:
       kubernetes.io/metadata.name: monitoring
+  # Restrict API ingress to the ingress controller namespace.
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
 
 extraEnvFrom:
   - secretRef:
       name: 9router-secrets
-
-topologySpreadConstraints:
-  - maxSkew: 1
-    topologyKey: kubernetes.io/hostname
-    whenUnsatisfiable: ScheduleAnyway
-    labelSelector:
-      matchLabels:
-        app.kubernetes.io/name: 9router
