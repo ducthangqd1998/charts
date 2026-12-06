@@ -5,7 +5,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/fastcrw/crw
-  tag: "0.42.1"
+  tag: "0.53.1"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -120,6 +120,10 @@ lifecycle:
 
 terminationGracePeriodSeconds: 60
 
+# Extra plain environment variables (CRW_* keys override config.default.toml).
+# Since 0.50, crw downloads a phishing host blocklist from raw.githubusercontent.com
+# at boot and hourly when search is enabled. In air-gapped clusters disable it with:
+#   CRW_SEARCH__SAFETY_BLOCKLIST_URL: ""
 env: {}
 extraEnv: []
 extraEnvFrom: []

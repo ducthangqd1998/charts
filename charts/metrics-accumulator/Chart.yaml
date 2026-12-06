@@ -36,3 +36,5 @@ annotations:
       description: Production example runs a single replica because metrics are accumulated in memory; NOTES warn on multi-replica/HPA
     - kind: removed
       description: Remove unused serviceMonitor label/annotation helpers
+    - kind: changed
+      description: Bump helm test image to busybox 1.38.0
