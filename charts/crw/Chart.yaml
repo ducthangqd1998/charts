@@ -2,8 +2,8 @@ apiVersion: v2
 name: crw
 description: High-performance, lightweight web scraping, crawling, and AI search API written in Rust (self-hosted Tavily and Firecrawl alternative)
 type: application
-version: 0.2.0
-appVersion: "0.53.1"
+version: 0.2.1
+appVersion: "0.54.0"
 kubeVersion: ">=1.27.0-0"
 icon: https://helm.sh/img/helm.svg
 keywords:
@@ -38,13 +38,5 @@ annotations:
     - name: Upstream Project
       url: https://github.com/fastcrw/crw
   artifacthub.io/changes: |
-    - kind: security
-      description: Default NetworkPolicy scraping egress blocks private, link-local (IMDS), and CGNAT ranges via `networkPolicy.egressExceptCIDRs` (SSRF hardening)
     - kind: changed
-      description: NetworkPolicy egress to bundled SearXNG is scoped to the subchart Pods
-    - kind: changed
-      description: Skip minAvailable PodDisruptionBudget on a single replica to avoid blocking node drains
-    - kind: added
-      description: NOTES security warnings for the root-running bundled SearXNG subchart and disabled NetworkPolicy
-    - kind: changed
-      description: Bump FastCRW image to 0.53.1 and helm test image to busybox 1.38.0
+      description: Bump FastCRW image to 0.54.0
