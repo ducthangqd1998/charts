@@ -1,7 +1,11 @@
 # Production values for metrics-accumulator
-# High-availability, Pod Security Standards (Restricted), ServiceMonitor, and NetworkPolicy.
+# Single-instance (metrics live in process memory), Pod Security Standards
+# (Restricted), ServiceMonitor, and NetworkPolicy.
 
-replicaCount: 3
+# metrics-accumulator accumulates pushed metrics in memory. Multiple replicas
+# would fragment counters across Pods and lose series on scale-down, so run
+# exactly one replica and rely on fast restarts (probes + Recreate-safe config).
+replicaCount: 1
 
 image:
   repository: bpoole6/metrics-accumulator
@@ -16,22 +20,10 @@ resources:
     memory: 512Mi
 
 autoscaling:
-  enabled: true
-  minReplicas: 3
-  maxReplicas: 10
-  targetCPUUtilizationPercentage: 70
-  targetMemoryUtilizationPercentage: 80
+  enabled: false
 
-# Persistence is disabled in multi-replica HA mode because ReadWriteOnce PVCs
-# cannot be mounted across multiple nodes simultaneously (Multi-Attach error).
-# If single-instance persistence is required, set replicaCount: 1, autoscaling.enabled: false,
-# or use a ReadWriteMany StorageClass.
 persistence:
   enabled: false
-  accessMode: ReadWriteOnce
-  size: 10Gi
-  storageClass: "fast-ssd"
-  mountPath: /data
 
 service:
   type: ClusterIP
@@ -88,9 +80,9 @@ networkPolicy:
         - protocol: TCP
           port: 53
 
+# A minAvailable PDB on a single replica would block node drains.
 podDisruptionBudget:
-  enabled: true
-  minAvailable: 1
+  enabled: false
 
 podSecurityContext:
   runAsNonRoot: true
@@ -139,19 +131,6 @@ readinessProbe:
 env:
   - name: LOG_LEVEL
     value: "INFO"
-
-affinity:
-  podAntiAffinity:
-    preferredDuringSchedulingIgnoredDuringExecution:
-      - weight: 100
-        podAffinityTerm:
-          labelSelector:
-            matchExpressions:
-              - key: app.kubernetes.io/name
-                operator: In
-                values:
-                  - metrics-accumulator
-          topologyKey: kubernetes.io/hostname
 
 tolerations:
   - key: "monitoring"

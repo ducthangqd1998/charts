@@ -1,4 +1,4 @@
-{{- if .Values.podDisruptionBudget.enabled }}
+{{- if include "metrics-accumulator.pdbEnabled" . }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "metrics-accumulator.labels" . | nindent 4 }}
 spec:
-  {{- if and (hasKey .Values.podDisruptionBudget "maxUnavailable") (not (kindIs "invalid" .Values.podDisruptionBudget.maxUnavailable)) (ne (toString .Values.podDisruptionBudget.maxUnavailable) "") }}
+  {{- if include "metrics-accumulator.pdbHasMaxUnavailable" . }}
   maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
   {{- else if and (hasKey .Values.podDisruptionBudget "minAvailable") (not (kindIs "invalid" .Values.podDisruptionBudget.minAvailable)) (ne (toString .Values.podDisruptionBudget.minAvailable) "") }}
   minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}

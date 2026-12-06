@@ -2,7 +2,7 @@ apiVersion: v2
 name: metrics-accumulator
 description: A Helm chart for metrics-accumulator - an alternative to Prometheus Pushgateway for ephemeral workloads
 type: application
-version: 0.1.6
+version: 0.2.0
 appVersion: "2.0.1"
 kubeVersion: ">=1.25.0-0"
 icon: https://helm.sh/img/helm.svg
@@ -29,4 +29,10 @@ annotations:
       url: https://github.com/bpoole6/metrics-accumulator
   artifacthub.io/changes: |
     - kind: added
-      description: Add PSS Restricted helm test hook, kubeVersion constraint, chart icon, and Artifact Hub metadata
+      description: Add `strategy` value; auto-select Recreate for ReadWriteOnce persistence
+    - kind: changed
+      description: Skip minAvailable PodDisruptionBudget on a single replica to avoid blocking node drains
+    - kind: changed
+      description: Production example runs a single replica because metrics are accumulated in memory; NOTES warn on multi-replica/HPA
+    - kind: removed
+      description: Remove unused serviceMonitor label/annotation helpers
