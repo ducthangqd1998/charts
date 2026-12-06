@@ -127,7 +127,7 @@
         },
         "tag": {
           "type": "string",
-          "description": "Image tag. Empty uses \"v\" + the chart appVersion."
+          "description": "Image tag. Empty uses the chart appVersion."
         },
         "pullPolicy": {
           "enum": [

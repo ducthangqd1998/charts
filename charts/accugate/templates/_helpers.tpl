@@ -68,10 +68,10 @@ Create the name of the service account to use.
 {{- end }}
 
 {{/*
-Container image. Release images are tagged "v" + the version.
+Container image. Release images are tagged both X.Y.Z and vX.Y.Z.
 */}}
 {{- define "accugate.image" -}}
-{{- $tag := .Values.image.tag | default (printf "v%s" .Chart.AppVersion) -}}
+{{- $tag := .Values.image.tag | default .Chart.AppVersion -}}
 {{- printf "%s:%s" .Values.image.repository $tag -}}
 {{- end }}
 

@@ -73,7 +73,7 @@ Pushgateway client libraries can use `http://<accugate>/pushgateway/<group>` as 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `image.repository` | Image repository | `ghcr.io/ducthangqd1998/accugate` |
-| `image.tag` | Image tag (defaults to `v` + `Chart.appVersion`) | `""` (`v0.1.0`) |
+| `image.tag` | Image tag (defaults to `Chart.appVersion`) | `""` (`0.1.0`) |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `imagePullSecrets` | Image pull secrets | `[]` |
 | `nameOverride` / `fullnameOverride` | Override chart / full resource names | `""` |
