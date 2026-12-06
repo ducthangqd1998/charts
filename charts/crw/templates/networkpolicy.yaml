@@ -40,7 +40,23 @@ spec:
           port: 80
         - protocol: TCP
           port: 443
-    {{- if .Values.search.enabled }}
+      {{- with .Values.networkPolicy.egressExceptCIDRs }}
+      to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml . | nindent 14 }}
+      {{- end }}
+    {{- if include "crw.usesBundledSearxng" . }}
+    - ports:
+        - protocol: TCP
+          port: {{ $searxngPort }}
+      to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ default "searxng" $searxng.nameOverride }}
+              app.kubernetes.io/instance: {{ .Release.Name }}
+    {{- else if .Values.search.enabled }}
     - ports:
         - protocol: TCP
           port: {{ $searxngPort }}

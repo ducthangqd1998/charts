@@ -32,6 +32,8 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  strategy:
+    {{- include "metrics-accumulator.strategy" . | nindent 4 }}
   selector:
     matchLabels:
       {{- toYaml $selectorLabels | nindent 6 }}

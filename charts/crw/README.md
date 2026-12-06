@@ -107,7 +107,7 @@ helm install my-crw thangmai-charts/crw \
 |-----------|-------------|---------|
 | `replicaCount` | Number of FastCRW replicas (ignored when `autoscaling.enabled: true`) | `1` |
 | `image.repository` | FastCRW container image repository | `ghcr.io/fastcrw/crw` |
-| `image.tag` | FastCRW image tag | `0.42.1` |
+| `image.tag` | FastCRW image tag | `0.53.1` |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `serviceAccount.create` | Create a dedicated ServiceAccount | `true` |
 | `serviceAccount.automount` | Automount ServiceAccount API credentials | `false` |
@@ -152,8 +152,9 @@ Values under the `searxng:` key are passed directly to the upstream SearXNG subc
 | `httpRoute.enabled` | Enable Gateway API `HTTPRoute` | `false` |
 | `httpRoute.parentRefs` | Parent Gateway references | `[]` |
 | `httpRoute.rules` | Custom routing, matches, filters, and timeouts | `[]` |
-| `podDisruptionBudget.enabled` | Enable PDB (`minAvailable` / `maxUnavailable` mutually exclusive) | `false` |
+| `podDisruptionBudget.enabled` | Enable PDB (`minAvailable` / `maxUnavailable` mutually exclusive). Skipped on a single replica unless `maxUnavailable` is set | `false` |
 | `networkPolicy.enabled` | Enable NetworkPolicy (renders sensible defaults when `ingress`/`egress` are empty) | `false` |
+| `networkPolicy.egressExceptCIDRs` | CIDRs blocked from default HTTP/HTTPS scraping egress (private ranges + `169.254.0.0/16` IMDS, SSRF hardening); `[]` allows all | RFC1918, `169.254.0.0/16`, `100.64.0.0/10` |
 
 ## Example Configurations
 
@@ -189,7 +190,7 @@ FastCRW includes built-in MCP server capabilities. Add this to your Claude Deskt
   "mcpServers": {
     "crw": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "--network=host", "ghcr.io/fastcrw/crw:0.42.1", "mcp"]
+      "args": ["run", "-i", "--rm", "--network=host", "ghcr.io/fastcrw/crw:0.53.1", "mcp"]
     }
   }
 }

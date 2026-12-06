@@ -121,7 +121,8 @@
         "enabled": { "type": "boolean" },
         "policyTypes": { "type": "array", "items": { "type": "string", "enum": ["Ingress", "Egress"] } },
         "ingress": { "type": "array", "items": { "type": "object" } },
-        "egress": { "type": "array", "items": { "type": "object" } }
+        "egress": { "type": "array", "items": { "type": "object" } },
+        "egressExceptCIDRs": { "type": "array", "items": { "type": "string" }, "description": "CIDRs excluded from the default 0.0.0.0/0 HTTP/HTTPS egress rule (SSRF hardening). Ignored when egress is set." }
       }
     }
   }

@@ -3,7 +3,8 @@
 # Declare variables to be passed into your templates.
 
 # Number of replicas (ignored when autoscaling.enabled is true).
-# Keep replicaCount: 1 when persistence.enabled is true with ReadWriteOnce.
+# 9Router keeps providers, API keys, and settings in a local SQLite database
+# under DATA_DIR, so each replica has its own state. Keep replicaCount: 1.
 replicaCount: 1
 
 image:
@@ -183,8 +184,9 @@ extraVolumes: []
 extraVolumeMounts: []
 
 # Horizontal Pod Autoscaler (autoscaling/v2).
-# Mutually exclusive with persistence.enabled when using ReadWriteOnce storage
-# or when KEDA ScaledObject targets the same Deployment.
+# Not recommended: 9Router state lives in a per-Pod SQLite database (see
+# replicaCount). Mutually exclusive with persistence.enabled using ReadWriteOnce
+# storage and with a KEDA ScaledObject targeting the same Deployment.
 autoscaling:
   enabled: false
   minReplicas: 2
@@ -206,6 +208,8 @@ autoscaling:
           periodSeconds: 60
 
 # PodDisruptionBudget (policy/v1). Specify only minAvailable or maxUnavailable.
+# A minAvailable-based PDB is skipped when the effective replica count is 1
+# (it would block node drains).
 podDisruptionBudget:
   enabled: false
   minAvailable: 1
@@ -218,7 +222,18 @@ networkPolicy:
   allowPrometheus: false
   prometheusNamespaceSelector: {}
   ingressFrom: []
+  # Destinations for HTTP/HTTPS egress. When set, replaces the default ipBlock below.
   egressTo: []
+  # Default HTTP/HTTPS egress allows any public IPv4 address except these ranges,
+  # blocking cloud metadata (IMDS) and private/in-cluster addresses (SSRF hardening).
+  # Set to [] to allow every destination (e.g. a self-hosted LLM inside the cluster),
+  # or use egressTo for an explicit allow-list.
+  egressExceptCIDRs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - 100.64.0.0/10
 
 nodeSelector: {}
 tolerations: []

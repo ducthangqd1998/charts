@@ -4,6 +4,7 @@
   "additionalProperties": true,
   "properties": {
     "replicaCount": { "type": "integer", "minimum": 0, "default": 1 },
+    "strategy": { "type": "object", "description": "Deployment update strategy. Empty selects Recreate for ReadWriteOnce persistence, otherwise RollingUpdate." },
     "image": {
       "type": "object",
       "additionalProperties": false,

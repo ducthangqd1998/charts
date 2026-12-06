@@ -94,3 +94,27 @@ rollingUpdate:
   maxUnavailable: 0
 {{- end -}}
 {{- end }}
+
+{{/*
+Effective minimum replica count (HPA minReplicas when autoscaling is enabled).
+*/}}
+{{- define "9router.minReplicas" -}}
+{{- if .Values.autoscaling.enabled -}}
+{{- int (.Values.autoscaling.minReplicas | default 1) -}}
+{{- else -}}
+{{- int (.Values.replicaCount | default 1) -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when the PodDisruptionBudget should be rendered.
+A minAvailable-based PDB on a single replica would block every voluntary
+eviction (node drain, cluster upgrade), so it is skipped in that case.
+*/}}
+{{- define "9router.pdbEnabled" -}}
+{{- if .Values.podDisruptionBudget.enabled -}}
+{{- if or (not (kindIs "invalid" .Values.podDisruptionBudget.maxUnavailable)) (gt (int (include "9router.minReplicas" .)) 1) -}}
+true
+{{- end -}}
+{{- end -}}
+{{- end }}

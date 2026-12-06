@@ -124,7 +124,12 @@ jobs:
           done
 
           echo "=== Kubernetes OpenAPI schema validation (kubeconform) ==="
-          kubeconform -strict -ignore-missing-schemas -summary "${render_dir}"/*.yaml
+          # Built-in Kubernetes schemas plus the datreeio CRDs-catalog so Gateway API,
+          # Prometheus Operator, and AWS Load Balancer Controller CRDs are validated too.
+          kubeconform -strict -ignore-missing-schemas -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            "${render_dir}"/*.yaml
 
           for archive in "$pkg_dir"/*.tgz; do
             if tar -ztf "$archive" | grep -E '(^|/)(test|tests|scripts)(/|$)|home-server|\.local\.yaml$'; then

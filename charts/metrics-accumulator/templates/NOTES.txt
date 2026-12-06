@@ -46,3 +46,17 @@
 
 Verify release health with Helm test:
   helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- if or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1) }}
+
+WARNING: metrics-accumulator keeps accumulated metrics in process memory.
+Running more than one replica (replicaCount > 1 or autoscaling.enabled) splits
+pushes across Pods: counters are fragmented, scrapes through the Service return
+different data per request, and scale-down discards accumulated series.
+Run a single replica (replicaCount: 1, autoscaling.enabled: false).
+{{- end }}
+{{- if and .Values.podDisruptionBudget.enabled (not (include "metrics-accumulator.pdbEnabled" .)) }}
+
+NOTE: podDisruptionBudget.enabled is true but the PodDisruptionBudget was not
+rendered: a minAvailable PDB on a single replica would block node drains.
+Set podDisruptionBudget.maxUnavailable instead if you still want one.
+{{- end }}

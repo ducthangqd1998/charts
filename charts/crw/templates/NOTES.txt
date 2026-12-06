@@ -38,3 +38,24 @@ FastCRW (AI Web Scraper, Crawler & Search API) has been successfully deployed!
 
 4. Verify release health with Helm test:
    helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- if include "crw.usesBundledSearxng" . }}
+
+SECURITY NOTE: The bundled SearXNG subchart (searxng.enabled: true) does not set a
+Pod securityContext; the upstream image starts as root and the subchart's
+ServiceAccount token is auto-mounted. It is NOT compatible with namespaces
+enforcing Pod Security Standards "restricted". For hardened environments set
+searxng.enabled: false and point search.backendUrl to an external SearXNG
+(see examples/external-searxng-values.yaml).
+{{- end }}
+{{- if not .Values.networkPolicy.enabled }}
+
+SECURITY NOTE: crw fetches arbitrary user-supplied URLs. Without a NetworkPolicy
+it can reach cloud metadata (169.254.169.254) and in-cluster services (SSRF).
+Enable networkPolicy.enabled: true to block private and link-local ranges.
+{{- end }}
+{{- if and .Values.podDisruptionBudget.enabled (not (include "crw.pdbEnabled" .)) }}
+
+NOTE: podDisruptionBudget.enabled is true but the PodDisruptionBudget was not
+rendered: a minAvailable PDB on a single replica would block node drains.
+Set podDisruptionBudget.maxUnavailable instead if you still want one.
+{{- end }}

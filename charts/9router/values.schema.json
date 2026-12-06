@@ -367,6 +367,13 @@
           "items": {
             "type": "object"
           }
+        },
+        "egressExceptCIDRs": {
+          "type": "array",
+          "description": "CIDRs excluded from the default 0.0.0.0/0 HTTP/HTTPS egress rule (SSRF hardening). Ignored when egressTo is set.",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

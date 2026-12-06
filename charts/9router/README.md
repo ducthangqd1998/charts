@@ -65,7 +65,7 @@ helm install my-9router thangmai-charts/9router \
 
 | Key | Description | Default |
 |---|---|---|
-| `replicaCount` | Number of Deployment replicas (ignored when `autoscaling.enabled=true`) | `1` |
+| `replicaCount` | Number of Deployment replicas (ignored when `autoscaling.enabled=true`). Keep `1`: state is a per-Pod SQLite database | `1` |
 | `image.repository` | Container image repository | `decolua/9router` |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `image.tag` | Image tag override (defaults to `Chart.appVersion`, rejects `latest`) | `""` |
@@ -91,9 +91,11 @@ helm install my-9router thangmai-charts/9router \
 | `env` | Plain key/value environment variables | `DATA_DIR`, `HOSTNAME`, `NODE_ENV`, `PORT` |
 | `extraEnv` | Additional env entries (`valueFrom`, `secretKeyRef`, etc.) | `[]` |
 | `extraEnvFrom` | Additional `envFrom` sources (`secretRef`, `configMapRef`) | `[]` |
-| `autoscaling.enabled` | Enable HPA `autoscaling/v2` (incompatible with `ReadWriteOnce` PVC) | `false` |
-| `podDisruptionBudget.enabled` | Enable `policy/v1` PodDisruptionBudget | `false` |
+| `autoscaling.enabled` | Enable HPA `autoscaling/v2` (not recommended: SQLite state is not shared between replicas; incompatible with `ReadWriteOnce` PVC) | `false` |
+| `podDisruptionBudget.enabled` | Enable `policy/v1` PodDisruptionBudget (skipped on a single replica unless `maxUnavailable` is set) | `false` |
 | `networkPolicy.enabled` | Enable default-deny ingress/egress NetworkPolicy | `false` |
+| `networkPolicy.egressTo` | Explicit HTTP/HTTPS egress destinations (replaces the default `ipBlock`) | `[]` |
+| `networkPolicy.egressExceptCIDRs` | CIDRs blocked from default HTTP/HTTPS egress (private ranges + `169.254.0.0/16` IMDS); `[]` allows all | RFC1918, `169.254.0.0/16`, `100.64.0.0/10` |
 | `terminationGracePeriodSeconds` | Grace period before SIGKILL | `60` |
 
 See [values.yaml](./values.yaml) for the complete set of configurable options.
@@ -101,7 +103,7 @@ See [values.yaml](./values.yaml) for the complete set of configurable options.
 ## Examples
 
 - [examples/development-values.yaml](./examples/development-values.yaml): Minimal ephemeral configuration for local development.
-- [examples/production-values.yaml](./examples/production-values.yaml): Stateless HA configuration with Ingress, HPA, PDB, NetworkPolicy, and topology spread.
+- [examples/production-values.yaml](./examples/production-values.yaml): Single-instance production configuration with persistent SQLite storage, Ingress, and NetworkPolicy.
 - [examples/gateway-api-values.yaml](./examples/gateway-api-values.yaml): Single-instance persistent setup exposed via Gateway API `HTTPRoute`.
 
 ## Uninstalling

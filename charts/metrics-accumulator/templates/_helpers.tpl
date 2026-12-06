@@ -85,19 +85,53 @@ true
 {{- end }}
 
 {{/*
-Create service monitor labels
+Deployment update strategy.
+Uses Recreate automatically when persistence uses a ReadWriteOnce PVC (unless
+strategy is set explicitly) to avoid Multi-Attach deadlocks during rollouts.
 */}}
-{{- define "metrics-accumulator.serviceMonitorLabels" -}}
-{{- if .Values.serviceMonitor.labels }}
-{{- toYaml .Values.serviceMonitor.labels }}
-{{- end }}
+{{- define "metrics-accumulator.strategy" -}}
+{{- if .Values.strategy -}}
+{{ toYaml .Values.strategy }}
+{{- else if and .Values.persistence.enabled (eq (.Values.persistence.accessMode | default "ReadWriteOnce") "ReadWriteOnce") -}}
+type: Recreate
+{{- else -}}
+type: RollingUpdate
+rollingUpdate:
+  maxSurge: 1
+  maxUnavailable: 0
+{{- end -}}
 {{- end }}
 
 {{/*
-Create service monitor annotations
+Effective minimum replica count (HPA minReplicas when autoscaling is enabled).
 */}}
-{{- define "metrics-accumulator.serviceMonitorAnnotations" -}}
-{{- if .Values.serviceMonitor.annotations }}
-{{- toYaml .Values.serviceMonitor.annotations }}
+{{- define "metrics-accumulator.minReplicas" -}}
+{{- if .Values.autoscaling.enabled -}}
+{{- int (.Values.autoscaling.minReplicas | default 1) -}}
+{{- else -}}
+{{- int (.Values.replicaCount | default 1) -}}
+{{- end -}}
 {{- end }}
+
+{{/*
+Return "true" when podDisruptionBudget.maxUnavailable is set to a non-empty value.
+*/}}
+{{- define "metrics-accumulator.pdbHasMaxUnavailable" -}}
+{{- $pdb := .Values.podDisruptionBudget | default dict -}}
+{{- if and (hasKey $pdb "maxUnavailable") (not (kindIs "invalid" $pdb.maxUnavailable)) (ne (toString $pdb.maxUnavailable) "") -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+Return "true" when the PodDisruptionBudget should be rendered.
+A minAvailable-based PDB on a single replica would block every voluntary
+eviction (node drain, cluster upgrade), so it is skipped in that case.
+*/}}
+{{- define "metrics-accumulator.pdbEnabled" -}}
+{{- if .Values.podDisruptionBudget.enabled -}}
+{{- if or (include "metrics-accumulator.pdbHasMaxUnavailable" .) (gt (int (include "metrics-accumulator.minReplicas" .)) 1) -}}
+true
+{{- end -}}
+{{- end -}}
 {{- end }}

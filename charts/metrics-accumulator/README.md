@@ -43,7 +43,8 @@ helm uninstall my-metrics-accumulator
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `replicaCount` | Number of replicas (ignored when `autoscaling.enabled: true`) | `1` |
+| `replicaCount` | Number of replicas (ignored when `autoscaling.enabled: true`). Keep `1`: metrics are accumulated in memory, so multiple replicas fragment counters | `1` |
+| `strategy` | Deployment update strategy (auto-uses `Recreate` with `ReadWriteOnce` persistence) | `{}` |
 | `image.repository` | Image repository | `bpoole6/metrics-accumulator` |
 | `image.tag` | Image tag (defaults to `Chart.appVersion`) | `""` (`2.0.1`) |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
@@ -92,7 +93,7 @@ helm uninstall my-metrics-accumulator
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `autoscaling.enabled` | Enable `autoscaling/v2` HorizontalPodAutoscaler | `false` |
+| `autoscaling.enabled` | Enable `autoscaling/v2` HorizontalPodAutoscaler (not recommended: in-memory state is not shared between replicas) | `false` |
 | `autoscaling.minReplicas` | Minimum replicas | `2` |
 | `autoscaling.maxReplicas` | Maximum replicas | `10` |
 | `autoscaling.targetCPUUtilizationPercentage` | Target CPU utilization | `80` |
@@ -106,7 +107,7 @@ helm uninstall my-metrics-accumulator
 | `serviceMonitor.path` | Metrics scrape path (`/metrics/{metricGroup}`) | `/metrics/default` |
 | `serviceMonitor.honorLabels` | Preserve pushed metric labels on scrape | `true` |
 | `networkPolicy.enabled` | Enable NetworkPolicy | `false` |
-| `podDisruptionBudget.enabled` | Enable PodDisruptionBudget (`minAvailable: 1` default) | `false` |
+| `podDisruptionBudget.enabled` | Enable PodDisruptionBudget (`minAvailable: 1` default). Skipped on a single replica unless `maxUnavailable` is set, to avoid blocking node drains | `false` |
 | `config` | Raw YAML configuration mounted at `/etc/metrics-accumulator/metrics-accumulator.yml` | `""` |
 
 ### Secure Configuration & API Keys

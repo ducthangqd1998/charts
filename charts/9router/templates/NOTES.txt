@@ -36,3 +36,16 @@
 NOTE: Persistence is currently disabled (using ephemeral emptyDir storage).
 Enable persistence.enabled=true in production to retain 9Router configuration and SQLite state across Pod restarts.
 {{- end }}
+{{- if or .Values.autoscaling.enabled (gt (int .Values.replicaCount) 1) }}
+
+WARNING: 9Router stores providers, API keys, and settings in a local SQLite
+database under DATA_DIR ({{ .Values.persistence.mountPath }}). Each replica keeps its own copy, so
+running more than one replica (replicaCount > 1 or autoscaling.enabled) causes
+inconsistent configuration between Pods. Run a single replica with persistence.
+{{- end }}
+{{- if and .Values.podDisruptionBudget.enabled (not (include "9router.pdbEnabled" .)) }}
+
+NOTE: podDisruptionBudget.enabled is true but the PodDisruptionBudget was not
+rendered: a minAvailable PDB on a single replica would block node drains.
+Set podDisruptionBudget.maxUnavailable (and minAvailable: null) to force one.
+{{- end }}
