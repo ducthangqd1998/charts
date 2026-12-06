@@ -18,6 +18,17 @@ It can render:
 - `TargetGroupConfiguration`
 - Optional `ReferenceGrant`
 
+### [accugate](./charts/accugate)
+
+A Helm chart for [AccuGate](https://github.com/ducthangqd1998/AccuGate), an in-memory Prometheus metrics gateway that aggregates pushes from short-lived jobs (Pushgateway and metrics-accumulator alternative).
+
+It includes:
+
+- Per-group push tokens, aggregation modes (delta, latest, cumulative, sum/min/max) and quotas, reloaded in place without losing data.
+- Pushgateway-compatible routes for existing client libraries.
+- Ingress and Gateway API `HTTPRoute` for producers outside the cluster, optional TLS/mTLS.
+- ServiceMonitor with one endpoint per group, NetworkPolicy, and Pod Security Standards (`Restricted`).
+
 ### [metrics-accumulator](./charts/metrics-accumulator)
 
 A Helm chart for [metrics-accumulator](https://github.com/bpoole6/metrics-accumulator), an alternative to Prometheus Pushgateway for ephemeral workloads.

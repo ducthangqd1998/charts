@@ -1,0 +1,29 @@
+# Expose the push API through a Gateway API HTTPRoute with end-to-end TLS
+# served by AccuGate from a cert-manager Certificate.
+existingSecret: accugate-tokens
+
+tls:
+  enabled: true
+  secretName: accugate-serving-tls
+  clientAuth: none
+
+httpRoute:
+  enabled: true
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public-gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - accugate.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/v1/groups
+        - path:
+            type: PathPrefix
+            value: /pushgateway
+      timeouts:
+        request: 30s

@@ -1,0 +1,47 @@
+AccuGate ({{ .Chart.AppVersion }}) has been deployed to namespace {{ .Release.Namespace }}.
+{{- $groups := include "accugate.groups" . | fromYaml }}
+{{- $svc := printf "%s.%s.svc:%v" (include "accugate.fullname" .) .Release.Namespace .Values.service.port }}
+{{- $scheme := include "accugate.scheme" . | lower }}
+
+Tokens are read from Secret "{{ .Values.existingSecret }}" in namespace {{ .Release.Namespace }}.
+The Pod does not start until that Secret exists and holds every *_token_env key
+named in the configuration{{ if not .Values.config.groups }} (BATCH_TOKEN and {{ (.Values.config.server | default dict).scrape_token_env | default "SCRAPE_TOKEN" }} for the default group){{ end }}.
+
+1. Push endpoints (group push token as Bearer or Basic password):
+{{- range $group, $_ := $groups }}
+   {{ $scheme }}://{{ $svc }}/api/v1/groups/{{ $group }}/push
+   {{ $scheme }}://{{ $svc }}/pushgateway/{{ $group }}   (Pushgateway client libraries)
+{{- end }}
+{{- if .Values.ingress.enabled }}
+   External: {{ range .Values.ingress.hosts }}http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }} {{ end }}
+{{- else if .Values.httpRoute.enabled }}
+   External: {{ range .Values.httpRoute.hostnames }}https://{{ . }} {{ end }}
+{{- end }}
+
+2. Scrape endpoints (scrape token):
+{{- range $group, $_ := $groups }}
+   {{ $scheme }}://{{ $svc }}/metrics/{{ $group }}
+{{- end }}
+   {{ $scheme }}://{{ $svc }}/metrics   (AccuGate self-metrics)
+{{- if .Values.serviceMonitor.enabled }}
+   A ServiceMonitor scrapes every group (labeled accugate_group) and the self-metrics.
+{{- end }}
+
+3. Try it locally:
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "accugate.fullname" . }} 9091:{{ .Values.service.port }}
+   printf '# TYPE job_runs_total counter\njob_runs_total 1\n' | curl --fail-with-body \
+     -H "Authorization: Bearer $PUSH_TOKEN" -H "Content-Type: text/plain; version=0.0.4" \
+     --data-binary @- \
+     {{ $scheme }}://127.0.0.1:9091/api/v1/groups/<group>/push
+
+4. Verify the release:
+   helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- if .Values.networkPolicy.enabled }}
+   NetworkPolicy is enabled: the test Pod (app.kubernetes.io/component=test) must be
+   allowed by networkPolicy.from for helm test to pass.
+{{- end }}
+
+NOTE: AccuGate keeps metrics in memory and runs a single replica. Restarts and
+rollouts start with an empty store; increments not yet scraped are lost.
+Configuration changes other than request_timeout and the server concurrency
+limits are reloaded in place within about {{ .Values.reloadInterval }} after the kubelet syncs the ConfigMap.

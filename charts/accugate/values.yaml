@@ -1,0 +1,185 @@
+# Default values for accugate.
+#
+# AccuGate keeps aggregated metrics and retry keys in process memory. The chart
+# always runs exactly one replica with the Recreate strategy: a restart or a
+# rollout starts with an empty store. Samples Prometheus already scraped are
+# kept according to its retention.
+
+image:
+  repository: ghcr.io/ducthangqd1998/accugate
+  # Overrides the image tag, whose default is the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Additional labels added to all Kubernetes resources rendered by this chart.
+commonLabels: {}
+
+# Secret in the release namespace holding the tokens (create it with External
+# Secrets Operator, SOPS or Sealed Secrets; never commit tokens to Git). Its keys
+# become environment variables, so config can name them with *_token_env.
+# Tokens must be at least 16 characters; generate them with `openssl rand -hex 32`.
+existingSecret: accugate-tokens
+
+# Also mount existingSecret as files at this path, for example
+# /etc/accugate/secrets, so config can use
+# *_token_file: /etc/accugate/secrets/<key>. Token files are re-read on reload,
+# so a Secret update rotates tokens without a restart. Do not use
+# /etc/accugate/config or /etc/accugate/tls. Empty disables the mount.
+existingSecretMountPath: ""
+
+# How often the gateway checks the mounted configuration, token files and
+# certificates for changes. Changes reach the Pod after the kubelet sync period
+# (about a minute) and are applied without a restart, keeping in-memory state.
+# "0s" disables in-place reloads.
+reloadInterval: 15s
+
+# The gateway sets its Go memory limit to this fraction of
+# resources.limits.memory, so garbage collection tightens before the Pod is
+# OOMKilled. 0 disables it.
+memoryLimitRatio: 0.9
+
+# AccuGate configuration (see the upstream docs/configuration.md). The chart
+# sets server.listen to :9091 and server.tls from the tls values below.
+# Only server.request_timeout and the server concurrency limits roll the Pod;
+# every other change is reloaded in place.
+config:
+  # When neither scrape_token_env nor scrape_token_file is set, the chart uses
+  # scrape_token_env: SCRAPE_TOKEN. Set exactly one of them to override it.
+  server: {}
+  # With empty groups the chart creates a "batch-jobs" group that reads its push
+  # token from BATCH_TOKEN and adds pushed counters (counter_mode: delta).
+  # Custom groups replace that default group. Example:
+  # groups:
+  #   batch-jobs:
+  #     token_env: BATCH_TOKEN
+  #     counter_mode: delta
+  #     histogram_mode: delta
+  #     ttl: 24h
+  groups: {}
+
+# Serve HTTPS from a kubernetes.io/tls Secret with tls.crt and tls.key, and
+# ca.crt when client certificates are verified (cert-manager writes all three).
+# With clientAuth "require", probes use TCP checks because the kubelet cannot
+# present a client certificate.
+tls:
+  enabled: false
+  secretName: ""
+  clientAuth: none # none, verify_if_given or require
+
+service:
+  type: ClusterIP
+  port: 9091
+  annotations: {}
+
+# Expose the push API to producers outside the cluster, such as AWS Lambda or
+# CI runners. Every route except /healthz and /readyz requires a token.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: accugate.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+    # - secretName: accugate-tls
+    #   hosts:
+    #     - accugate.example.com
+
+# Gateway API HTTPRoute (gateway.networking.k8s.io/v1).
+# Requires Gateway API CRDs to be installed in the cluster.
+httpRoute:
+  enabled: false
+  annotations: {}
+  labels: {}
+  parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-system
+    #   sectionName: https
+  hostnames: []
+    # - accugate.example.com
+  # Optional custom rules. Each item supports name, matches, filters, timeouts
+  # and backendRefs (defaults to this chart's Service).
+  rules: []
+
+serviceAccount:
+  create: false
+  # Name of the ServiceAccount to use. Empty means the full name when create is
+  # true, otherwise the namespace's default ServiceAccount.
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+priorityClassName: ""
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# Pod Security Standards (Restricted profile). The image is built FROM scratch
+# and runs as UID 65532.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Graceful shutdown: AccuGate stops accepting pushes and drains in-flight
+# requests on SIGTERM.
+terminationGracePeriodSeconds: 20
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    memory: 512Mi
+
+# Additional environment variables (supports valueFrom), for example GOMEMLIMIT.
+extraEnv: []
+
+# Additional volumes and volumeMounts, for example a CA bundle.
+extraVolumes: []
+extraVolumeMounts: []
+
+# Prometheus Operator ServiceMonitor with one endpoint per configured group,
+# labeled accugate_group, and one for AccuGate's own metrics. The scrape token
+# is read from existingSecret.
+serviceMonitor:
+  enabled: false
+  labels: {}
+  interval: 30s
+  scrapeTimeout: 10s
+  # Secret key holding the scrape token. Empty uses config.server.scrape_token_env.
+  scrapeTokenKey: ""
+  # Keep the labels AccuGate exports, such as Pushgateway grouping labels, when
+  # they collide with target labels.
+  honorLabels: false
+  # TLS settings for HTTPS scrapes, as the Prometheus Operator SafeTLSConfig.
+  tlsConfig: {}
+
+# Restrict ingress to the gateway port. Each entry of from is a NetworkPolicy
+# peer, such as the producers', the ingress controller's and Prometheus'
+# namespaces. An empty list denies all ingress to the Pod.
+networkPolicy:
+  enabled: false
+  from: []
+  # Egress rules. AccuGate makes no outbound connections, so the default empty
+  # list denies all egress.
+  egress: []
