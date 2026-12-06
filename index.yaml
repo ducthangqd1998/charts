@@ -277,6 +277,53 @@ entries:
   - annotations:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/changes: |
+        - kind: changed
+          description: Bump FastCRW image to 0.54.0
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/ducthangqd1998/charts/tree/master/charts/crw
+        - name: Upstream Project
+          url: https://github.com/fastcrw/crw
+    apiVersion: v2
+    appVersion: 0.54.0
+    created: "2026-12-06T14:52:08.110209349Z"
+    dependencies:
+    - condition: searxng.enabled
+      name: searxng
+      repository: https://techpipe-io.github.io/searxng-helm-chart/
+      version: 0.1.11
+    description: High-performance, lightweight web scraping, crawling, and AI search
+      API written in Rust (self-hosted Tavily and Firecrawl alternative)
+    digest: c1fe4113c5e421337b2a04e48e68aa1e104292be7d3c4d24afaac002314a6eaa
+    home: https://github.com/ducthangqd1998/charts
+    icon: https://helm.sh/img/helm.svg
+    keywords:
+    - crw
+    - fastcrw
+    - web-scraping
+    - crawler
+    - search
+    - tavily
+    - firecrawl
+    - ai-agents
+    - rag
+    - mcp
+    kubeVersion: '>=1.27.0-0'
+    maintainers:
+    - email: maiducthang.it@gmail.com
+      name: Thang Mai
+    name: crw
+    sources:
+    - https://github.com/fastcrw/crw
+    - https://github.com/ducthangqd1998/charts
+    type: application
+    urls:
+    - https://github.com/ducthangqd1998/charts/releases/download/crw-0.2.1/crw-0.2.1.tgz
+    version: 0.2.1
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/changes: |
         - kind: security
           description: Default NetworkPolicy scraping egress blocks private, link-local (IMDS), and CGNAT ranges via `networkPolicy.egressExceptCIDRs` (SSRF hardening)
         - kind: changed
@@ -639,4 +686,4 @@ entries:
     urls:
     - https://ducthangqd1998.github.io/charts/metrics-accumulator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-06T14:50:50.387590828Z"
+generated: "2026-12-06T14:52:08.110234952Z"
