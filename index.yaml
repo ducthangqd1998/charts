@@ -129,6 +129,48 @@ entries:
     urls:
     - https://github.com/ducthangqd1998/charts/releases/download/9router-0.1.0/9router-0.1.0.tgz
     version: 0.1.0
+  accugate:
+  - annotations:
+      artifacthub.io/category: monitoring-logging
+      artifacthub.io/changes: |
+        - kind: added
+          description: Initial AccuGate chart, moved from the AccuGate repository and aligned with this repository's standards
+        - kind: added
+          description: Ingress and Gateway API HTTPRoute for producers outside the cluster, helm test hook, and Artifact Hub metadata
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/ducthangqd1998/charts/tree/master/charts/accugate
+        - name: Upstream Project
+          url: https://github.com/ducthangqd1998/AccuGate
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-06T14:50:50.387558357Z"
+    description: Deploy AccuGate, an in-memory Prometheus metrics gateway that aggregates
+      pushes from short-lived jobs (Pushgateway and metrics-accumulator alternative).
+    digest: 50accfde5f980ae992656e73a39a74bd1e4b2fe9f79e331292eefb7351817729
+    home: https://github.com/ducthangqd1998/AccuGate
+    icon: https://helm.sh/img/helm.svg
+    keywords:
+    - accugate
+    - prometheus
+    - pushgateway
+    - metrics
+    - monitoring
+    - batch
+    - cronjob
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - email: maiducthang.it@gmail.com
+      name: Thang Mai
+    name: accugate
+    sources:
+    - https://github.com/ducthangqd1998/AccuGate
+    - https://github.com/ducthangqd1998/charts/tree/master/charts/accugate
+    type: application
+    urls:
+    - https://github.com/ducthangqd1998/charts/releases/download/accugate-0.1.0/accugate-0.1.0.tgz
+    version: 0.1.0
   aws-alb-gateway:
   - annotations:
       artifacthub.io/category: networking
@@ -597,4 +639,4 @@ entries:
     urls:
     - https://ducthangqd1998.github.io/charts/metrics-accumulator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-06T14:00:49.973591238Z"
+generated: "2026-12-06T14:50:50.387590828Z"
