@@ -2,8 +2,8 @@ apiVersion: v2
 name: accugate
 description: Deploy AccuGate, an in-memory Prometheus metrics gateway that aggregates pushes from short-lived jobs (Pushgateway and metrics-accumulator alternative).
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.2.0
+appVersion: "0.2.0"
 kubeVersion: ">=1.25.0-0"
 icon: https://helm.sh/img/helm.svg
 keywords:
@@ -30,7 +30,5 @@ annotations:
     - name: Upstream Project
       url: https://github.com/ducthangqd1998/AccuGate
   artifacthub.io/changes: |
-    - kind: added
-      description: Initial AccuGate chart, moved from the AccuGate repository and aligned with this repository's standards
-    - kind: added
-      description: Ingress and Gateway API HTTPRoute for producers outside the cluster, helm test hook, and Artifact Hub metadata
+    - kind: changed
+      description: Update AccuGate to 0.2.0
