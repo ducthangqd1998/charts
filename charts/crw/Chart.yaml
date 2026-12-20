@@ -2,8 +2,8 @@ apiVersion: v2
 name: crw
 description: High-performance, lightweight web scraping, crawling, and AI search API written in Rust (self-hosted Tavily and Firecrawl alternative)
 type: application
-version: 0.2.1
-appVersion: "0.54.0"
+version: 0.2.2
+appVersion: "0.60.1"
 kubeVersion: ">=1.27.0-0"
 icon: https://helm.sh/img/helm.svg
 keywords:
@@ -39,4 +39,4 @@ annotations:
       url: https://github.com/fastcrw/crw
   artifacthub.io/changes: |
     - kind: changed
-      description: Bump FastCRW image to 0.54.0
+      description: Bump FastCRW image to 0.60.1
