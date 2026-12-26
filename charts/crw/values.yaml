@@ -5,7 +5,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/fastcrw/crw
-  tag: "0.60.1"
+  tag: "0.61.0"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -55,6 +55,18 @@ search:
 # Set to false if you already run an external SearXNG cluster or only need web scraping / crawling.
 searxng:
   enabled: true
+  image:
+    # Overrides the older tag pinned by the 0.1.11 subchart.
+    tag: "2026.12.26-34c191342"
+  # This SearXNG version turns off the wikipedia, wikidata, and openstreetmap engines
+  # unless a contact URL is set. The URL is sent to those services in the User-Agent.
+  # env:
+  #   values:
+  #     SEARXNG_CONTACT_URL: "https://example.com/contact"
+  # Also used by the subchart's init-config container.
+  testConnection:
+    image:
+      tag: "1.38.0"
   secret:
     create: true
     # GitOps / Argo CD users: set create: false and reference a pre-existing Secret

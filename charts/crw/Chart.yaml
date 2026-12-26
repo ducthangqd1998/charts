@@ -2,8 +2,8 @@ apiVersion: v2
 name: crw
 description: High-performance, lightweight web scraping, crawling, and AI search API written in Rust (self-hosted Tavily and Firecrawl alternative)
 type: application
-version: 0.2.2
-appVersion: "0.60.1"
+version: 0.2.3
+appVersion: "0.61.0"
 kubeVersion: ">=1.27.0-0"
 icon: https://helm.sh/img/helm.svg
 keywords:
@@ -39,4 +39,10 @@ annotations:
       url: https://github.com/fastcrw/crw
   artifacthub.io/changes: |
     - kind: changed
-      description: Bump FastCRW image to 0.60.1
+      description: Bump FastCRW image to 0.61.0, which restores the phishing blocklist download
+    - kind: changed
+      description: Bump bundled SearXNG image to 2026.12.26-34c191342 and its busybox helper image to 1.38.0
+    - kind: changed
+      description: SearXNG now needs SEARXNG_CONTACT_URL to enable its wikipedia, wikidata, and openstreetmap engines
+    - kind: fixed
+      description: Keep selector labels when podLabels sets the same keys

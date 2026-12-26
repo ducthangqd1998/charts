@@ -107,7 +107,7 @@ helm install my-crw thangmai-charts/crw \
 |-----------|-------------|---------|
 | `replicaCount` | Number of FastCRW replicas (ignored when `autoscaling.enabled: true`) | `1` |
 | `image.repository` | FastCRW container image repository | `ghcr.io/fastcrw/crw` |
-| `image.tag` | FastCRW image tag | `0.60.1` |
+| `image.tag` | FastCRW image tag | `0.61.0` |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `serviceAccount.create` | Create a dedicated ServiceAccount | `true` |
 | `serviceAccount.automount` | Automount ServiceAccount API credentials | `false` |
@@ -116,6 +116,8 @@ helm install my-crw thangmai-charts/crw \
 | `service.targetPort` | Container HTTP port | `3000` |
 | `search.enabled` | Enable web search capabilities | `true` |
 | `search.backendUrl` | URL to search backend (auto-resolved if `searxng.enabled` is `true`) | `""` |
+| `searxng.image.tag` | Bundled SearXNG image tag | `2026.12.26-34c191342` |
+| `searxng.env.values.SEARXNG_CONTACT_URL` | Contact URL sent to Wikimedia and OpenStreetMap. The `wikipedia`, `wikidata`, and `openstreetmap` engines stay off until it is set | unset |
 | `resources.requests` | CPU/Memory requests | `cpu: 100m, memory: 128Mi` |
 | `resources.limits` | Memory limits | `memory: 256Mi` |
 | `startupProbe` | Optional container startup probe | `{}` |
@@ -190,7 +192,7 @@ FastCRW includes built-in MCP server capabilities. Add this to your Claude Deskt
   "mcpServers": {
     "crw": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "--network=host", "ghcr.io/fastcrw/crw:0.60.1", "mcp"]
+      "args": ["run", "-i", "--rm", "--network=host", "ghcr.io/fastcrw/crw:0.61.0", "mcp"]
     }
   }
 }
