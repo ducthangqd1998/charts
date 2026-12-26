@@ -354,6 +354,59 @@ entries:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/changes: |
         - kind: changed
+          description: Bump FastCRW image to 0.61.0, which restores the phishing blocklist download
+        - kind: changed
+          description: Bump bundled SearXNG image to 2026.12.26-34c191342 and its busybox helper image to 1.38.0
+        - kind: changed
+          description: SearXNG now needs SEARXNG_CONTACT_URL to enable its wikipedia, wikidata, and openstreetmap engines
+        - kind: fixed
+          description: Keep selector labels when podLabels sets the same keys
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/ducthangqd1998/charts/tree/master/charts/crw
+        - name: Upstream Project
+          url: https://github.com/fastcrw/crw
+    apiVersion: v2
+    appVersion: 0.61.0
+    created: "2026-12-26T15:25:05.250814779Z"
+    dependencies:
+    - condition: searxng.enabled
+      name: searxng
+      repository: https://techpipe-io.github.io/searxng-helm-chart/
+      version: 0.1.11
+    description: High-performance, lightweight web scraping, crawling, and AI search
+      API written in Rust (self-hosted Tavily and Firecrawl alternative)
+    digest: 5194a50c0bd6752dcb1009551d9e012e54170ba8df8cfbbc0fc804ce54483fdd
+    home: https://github.com/ducthangqd1998/charts
+    icon: https://helm.sh/img/helm.svg
+    keywords:
+    - crw
+    - fastcrw
+    - web-scraping
+    - crawler
+    - search
+    - tavily
+    - firecrawl
+    - ai-agents
+    - rag
+    - mcp
+    kubeVersion: '>=1.27.0-0'
+    maintainers:
+    - email: maiducthang.it@gmail.com
+      name: Thang Mai
+    name: crw
+    sources:
+    - https://github.com/fastcrw/crw
+    - https://github.com/ducthangqd1998/charts
+    type: application
+    urls:
+    - https://github.com/ducthangqd1998/charts/releases/download/crw-0.2.3/crw-0.2.3.tgz
+    version: 0.2.3
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/changes: |
+        - kind: changed
           description: Bump FastCRW image to 0.60.1
       artifacthub.io/license: Apache-2.0
       artifacthub.io/links: |
@@ -586,6 +639,43 @@ entries:
   - annotations:
       artifacthub.io/category: monitoring-logging
       artifacthub.io/changes: |
+        - kind: fixed
+          description: Keep selector labels when podLabels sets the same keys
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/ducthangqd1998/charts/tree/master/charts/metrics-accumulator
+        - name: Upstream Project
+          url: https://github.com/bpoole6/metrics-accumulator
+    apiVersion: v2
+    appVersion: 2.0.1
+    created: "2026-12-26T15:25:05.401043491Z"
+    description: A Helm chart for metrics-accumulator - an alternative to Prometheus
+      Pushgateway for ephemeral workloads
+    digest: f6ff420017c63c6605e509823ede925579032383f534eb66573f429698f4cab2
+    home: https://github.com/ducthangqd1998/charts
+    icon: https://helm.sh/img/helm.svg
+    keywords:
+    - metrics
+    - prometheus
+    - monitoring
+    - lambda
+    - accumulator
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - email: maiducthang.it@gmail.com
+      name: Thang Mai
+    name: metrics-accumulator
+    sources:
+    - https://github.com/bpoole6/metrics-accumulator
+    - https://github.com/ducthangqd1998/charts
+    type: application
+    urls:
+    - https://github.com/ducthangqd1998/charts/releases/download/metrics-accumulator-0.2.1/metrics-accumulator-0.2.1.tgz
+    version: 0.2.1
+  - annotations:
+      artifacthub.io/category: monitoring-logging
+      artifacthub.io/changes: |
         - kind: added
           description: Add `strategy` value; auto-select Recreate for ReadWriteOnce persistence
         - kind: changed
@@ -809,4 +899,4 @@ entries:
     urls:
     - https://ducthangqd1998.github.io/charts/metrics-accumulator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-26T06:55:47.741696721Z"
+generated: "2026-12-26T15:25:05.401174558Z"
