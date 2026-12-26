@@ -4,6 +4,43 @@ entries:
   - annotations:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/changes: |
+        - kind: changed
+          description: Bump 9Router image to 0.6.5
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/ducthangqd1998/charts/tree/master/charts/9router
+        - name: Upstream Project
+          url: https://github.com/decolua/9router
+    apiVersion: v2
+    appVersion: 0.6.5
+    created: "2026-12-26T06:55:47.581829801Z"
+    description: Deploy 9Router, a unified AI routing and OpenAI-compatible LLM proxy
+      gateway for Kubernetes.
+    digest: e4de88b21e865b7de6f6ed96f40beee6faf5e514f8a45f96a1439acec5a6aac6
+    home: https://github.com/decolua/9router
+    icon: https://helm.sh/img/helm.svg
+    keywords:
+    - 9router
+    - llm
+    - ai-gateway
+    - openai-proxy
+    - gateway-api
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - email: maiducthang.it@gmail.com
+      name: Thang Mai
+    name: 9router
+    sources:
+    - https://github.com/decolua/9router
+    - https://github.com/ducthangqd1998/charts/tree/master/charts/9router
+    type: application
+    urls:
+    - https://github.com/ducthangqd1998/charts/releases/download/9router-0.2.1/9router-0.2.1.tgz
+    version: 0.2.1
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/changes: |
         - kind: security
           description: Default NetworkPolicy HTTP/HTTPS egress blocks private, link-local (IMDS), and CGNAT ranges via `networkPolicy.egressExceptCIDRs`
         - kind: changed
@@ -313,6 +350,53 @@ entries:
     - https://ducthangqd1998.github.io/charts/aws-alb-gateway-0.1.0.tgz
     version: 0.1.0
   crw:
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/changes: |
+        - kind: changed
+          description: Bump FastCRW image to 0.60.1
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/ducthangqd1998/charts/tree/master/charts/crw
+        - name: Upstream Project
+          url: https://github.com/fastcrw/crw
+    apiVersion: v2
+    appVersion: 0.60.1
+    created: "2026-12-26T06:55:47.741661649Z"
+    dependencies:
+    - condition: searxng.enabled
+      name: searxng
+      repository: https://techpipe-io.github.io/searxng-helm-chart/
+      version: 0.1.11
+    description: High-performance, lightweight web scraping, crawling, and AI search
+      API written in Rust (self-hosted Tavily and Firecrawl alternative)
+    digest: f8b0ad32d754b6443ba3a56ae75cfd9d0b3f2f1460bc3da841f92660982c25b9
+    home: https://github.com/ducthangqd1998/charts
+    icon: https://helm.sh/img/helm.svg
+    keywords:
+    - crw
+    - fastcrw
+    - web-scraping
+    - crawler
+    - search
+    - tavily
+    - firecrawl
+    - ai-agents
+    - rag
+    - mcp
+    kubeVersion: '>=1.27.0-0'
+    maintainers:
+    - email: maiducthang.it@gmail.com
+      name: Thang Mai
+    name: crw
+    sources:
+    - https://github.com/fastcrw/crw
+    - https://github.com/ducthangqd1998/charts
+    type: application
+    urls:
+    - https://github.com/ducthangqd1998/charts/releases/download/crw-0.2.2/crw-0.2.2.tgz
+    version: 0.2.2
   - annotations:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/changes: |
@@ -725,4 +809,4 @@ entries:
     urls:
     - https://ducthangqd1998.github.io/charts/metrics-accumulator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-13T03:55:25.745039164Z"
+generated: "2026-12-26T06:55:47.741696721Z"
