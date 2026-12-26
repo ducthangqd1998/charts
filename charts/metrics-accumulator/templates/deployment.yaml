@@ -1,6 +1,6 @@
 {{- $hasConfig := include "metrics-accumulator.hasConfig" . -}}
 {{- $selectorLabels := include "metrics-accumulator.selectorLabels" . | fromYaml -}}
-{{- $podLabels := mergeOverwrite (dict) $selectorLabels (.Values.podLabels | default dict) -}}
+{{- $podLabels := mergeOverwrite (dict) (.Values.podLabels | default dict) $selectorLabels -}}
 {{- $podAnnotations := dict -}}
 {{- if $hasConfig }}
 {{- $_ := set $podAnnotations "checksum/config" (include (print $.Template.BasePath "/configmap.yaml") . | sha256sum) -}}
